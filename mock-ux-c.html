@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happysprite Mock C</title>
+  <link rel="stylesheet" href="./mock-ux.css">
+</head>
+<body>
+  <main class="mock-page">
+    <section class="mock-board layout-c">
+      <header class="panel soft stage-header">
+        <div>
+          <p class="kicker">Mock C</p>
+          <h1>主舞台 + 抽屉控制</h1>
+          <p class="lead">最强调视觉和沉浸感。中间只保留预览，操作区做成左右抽屉。</p>
+        </div>
+        <div class="orb"></div>
+      </header>
+
+      <aside class="panel soft drawer left">
+        <p class="kicker">Media</p>
+        <h2>上传信息</h2>
+        <article class="soft inset upload-box compact">
+          <button>上传文件</button>
+        </article>
+        <article class="soft inset stat-list">
+          <div><span>文件</span><strong>jimgeng-2026....mp4</strong></div>
+          <div><span>类型</span><strong>VIDEO</strong></div>
+          <div><span>尺寸</span><strong>1280 × 720</strong></div>
+          <div><span>时长</span><strong>8.06s</strong></div>
+        </article>
+        <article class="soft inset action-col compact-actions">
+          <button class="primary">自动抽帧</button>
+          <button>下载 PNG</button>
+        </article>
+      </aside>
+
+      <section class="panel soft stage-main">
+        <div class="stage-tabs">
+          <span class="tab active">Source</span>
+          <span class="tab">Preview</span>
+          <span class="tab">Export</span>
+        </div>
+        <div class="canvas stage-canvas"></div>
+        <div class="stage-footer">
+          <div class="palette">
+            <span class="dot white active"></span>
+            <span class="dot black"></span>
+            <span class="dot red"></span>
+            <span class="dot green"></span>
+            <span class="dot blue"></span>
+          </div>
+          <div class="status-bar">Preview FPS 08 · 12 Frames · 4 × 3 Grid</div>
+        </div>
+      </section>
+
+      <aside class="panel soft drawer right">
+        <p class="kicker">Controls</p>
+        <h2>参数与导出</h2>
+        <article class="soft inset control-list">
+          <div class="row"><span>抽帧数量</span><b>12</b></div>
+          <div class="row"><span>容差</span><b>18</b></div>
+          <div class="row"><span>边缘收缩</span><b>1px</b></div>
+          <div class="row"><span>FPS</span><b>8</b></div>
+          <div class="row"><span>目标宽</span><b>512</b></div>
+        </article>
+        <article class="chip-column">
+          <span class="chip active">底部对齐</span>
+          <span class="chip">自动裁切</span>
+          <span class="chip">镜像翻转</span>
+        </article>
+        <article class="soft inset action-col">
+          <button class="glow">生成精灵图</button>
+        </article>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

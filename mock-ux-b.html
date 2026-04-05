@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happysprite Mock B Editor</title>
+  <link rel="stylesheet" href="./mock-ux.css">
+</head>
+<body>
+  <main class="mock-page">
+    <section class="mock-board layout-b editor-mode">
+      <header class="panel soft full">
+        <div class="header-row">
+          <div>
+            <p class="kicker editable-text" data-text-id="pageKicker">Mock B Editor</p>
+            <h1 class="editable-text" data-text-id="pageTitle">三段工作流 · 可视化编辑版</h1>
+            <p class="lead editable-text" data-text-id="pageLead">拖动卡片改变位置，拖拽右下角圆点改变大小。双击文字可以直接修改。确认后导出布局参数，再决定如何迁移到真实页面。</p>
+          </div>
+          <div class="editor-toolbar">
+            <span class="step active">Drag</span>
+            <span id="draftStatus" class="draft-status">草稿已加载</span>
+            <input id="importDraftInput" type="file" accept="application/json" hidden>
+            <button id="importDraftBtn" type="button">导入草稿</button>
+            <button id="downloadDraftBtn" type="button">导出草稿</button>
+            <button id="resetLayoutBtn" type="button">重置布局</button>
+            <button id="exportLayoutBtn" type="button" class="glow">导出布局</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="panel soft full editable-section" data-section="step1" data-min-height="260" style="height: 360px;">
+        <p class="kicker editable-text" data-text-id="step1Kicker">Step 01</p>
+        <h2 class="editable-text" data-text-id="step1Title">上传与媒体信息</h2>
+        <div class="edit-canvas" data-canvas="top">
+          <article class="soft inset editable-card" data-block="upload" style="left:0%; top:0px; width:34%; height:138px;">
+            <div class="card-body">
+              <h3 class="editable-text" data-text-id="uploadTitle">上传媒体</h3>
+              <button class="editable-text" data-text-id="uploadButton">上传视频或 GIF</button>
+              <p class="editable-text" data-text-id="uploadHint">拖拽文件到这里，或点击选择</p>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="fileInfo" data-min-width="120" style="left:37%; top:0px; width:15%; height:138px;">
+            <div class="card-body stat-card">
+              <span class="editable-text" data-text-id="fileLabel">文件</span>
+              <strong class="editable-text" data-text-id="fileValue">jimgeng-2026-04-04....mp4</strong>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="typeInfo" data-min-width="96" style="left:54%; top:0px; width:12%; height:138px;">
+            <div class="card-body stat-card">
+              <span class="editable-text" data-text-id="typeLabel">类型</span>
+              <strong class="editable-text" data-text-id="typeValue">VIDEO/mp4</strong>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="sizeInfo" data-min-width="92" style="left:68%; top:0px; width:12%; height:138px;">
+            <div class="card-body stat-card">
+              <span class="editable-text" data-text-id="sizeLabel">尺寸</span>
+              <strong class="editable-text" data-text-id="sizeValue">1280 × 720</strong>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="durationInfo" data-min-width="72" style="left:82%; top:0px; width:9%; height:138px;">
+            <div class="card-body stat-card">
+              <span class="editable-text" data-text-id="durationLabel">时长</span>
+              <strong class="editable-text" data-text-id="durationValue">8.06s</strong>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="frameInfo" data-min-width="72" style="left:92%; top:0px; width:8%; height:138px;">
+            <div class="card-body stat-card">
+              <span class="editable-text" data-text-id="frameLabel">抽帧</span>
+              <strong class="editable-text" data-text-id="frameValue">12 帧</strong>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+        </div>
+        <span class="section-resize-handle" aria-hidden="true"></span>
+      </section>
+
+      <section class="panel soft full editable-section" data-section="step2" data-min-height="320" style="height: 520px;">
+        <p class="kicker editable-text" data-text-id="step2Kicker">Step 02</p>
+        <h2 class="editable-text" data-text-id="step2Title">取色与动图检查</h2>
+        <div class="edit-canvas tall" data-canvas="mid">
+          <article class="soft inset editable-card" data-block="sourcePanel" style="left:0%; top:0px; width:35%; height:320px;">
+            <div class="card-body">
+              <h3 class="editable-text" data-text-id="sourceTitle">源媒体与取色</h3>
+              <div class="canvas medium"></div>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="previewPanel" style="left:38%; top:0px; width:35%; height:320px;">
+            <div class="card-body">
+              <h3 class="editable-text" data-text-id="previewTitle">处理后动图</h3>
+              <div class="canvas medium glow-frame"></div>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="paramPanel" style="left:76%; top:0px; width:24%; height:320px;">
+            <div class="card-body narrow-controls">
+              <h3 class="editable-text" data-text-id="paramTitle">参数</h3>
+              <div class="slider-mock">
+                <div class="slider-head">
+                  <span class="editable-text" data-text-id="paramFrameLabel">抽帧数量</span>
+                  <b class="editable-text" data-text-id="paramFrameValue">12</b>
+                </div>
+                <div class="slider-track">
+                  <span class="slider-fill" style="width:58%"></span>
+                  <span class="slider-thumb" style="left:58%"></span>
+                </div>
+              </div>
+              <div class="slider-mock">
+                <div class="slider-head">
+                  <span class="editable-text" data-text-id="paramToleranceLabel">容差</span>
+                  <b class="editable-text" data-text-id="paramToleranceValue">18</b>
+                </div>
+                <div class="slider-track">
+                  <span class="slider-fill lavender" style="width:34%"></span>
+                  <span class="slider-thumb lavender" style="left:34%"></span>
+                </div>
+              </div>
+              <div class="slider-mock">
+                <div class="slider-head">
+                  <span class="editable-text" data-text-id="paramShrinkLabel">边缘收缩</span>
+                  <b class="editable-text" data-text-id="paramShrinkValue">1px</b>
+                </div>
+                <div class="slider-track">
+                  <span class="slider-fill mint" style="width:22%"></span>
+                  <span class="slider-thumb mint" style="left:22%"></span>
+                </div>
+              </div>
+              <div class="slider-mock">
+                <div class="slider-head">
+                  <span class="editable-text" data-text-id="paramFpsLabel">FPS</span>
+                  <b class="editable-text" data-text-id="paramFpsValue">8</b>
+                </div>
+                <div class="slider-track">
+                  <span class="slider-fill steel" style="width:42%"></span>
+                  <span class="slider-thumb steel" style="left:42%"></span>
+                </div>
+              </div>
+              <div class="palette">
+                <span class="dot white active"></span>
+                <span class="dot black"></span>
+                <span class="dot red"></span>
+                <span class="dot green"></span>
+                <span class="dot blue"></span>
+              </div>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+        </div>
+        <span class="section-resize-handle" aria-hidden="true"></span>
+      </section>
+
+      <section class="panel soft full editable-section" data-section="step3" data-min-height="260" style="height: 390px;">
+        <p class="kicker editable-text" data-text-id="step3Kicker">Step 03</p>
+        <h2 class="editable-text" data-text-id="step3Title">输出设置与结果</h2>
+        <div class="edit-canvas short" data-canvas="bottom">
+          <article class="soft inset editable-card" data-block="exportSettings" style="left:0%; top:0px; width:34%; height:228px;">
+            <div class="card-body export-settings">
+              <div class="row"><span class="editable-text" data-text-id="exportWidthLabel">目标宽</span><b class="editable-text" data-text-id="exportWidthValue">512</b></div>
+              <div class="row"><span class="editable-text" data-text-id="exportGridLabel">排布</span><b class="editable-text" data-text-id="exportGridValue">4 × 3</b></div>
+              <div class="chip-row">
+                <span class="chip active editable-text" data-text-id="chipAlign">底部对齐</span>
+                <span class="chip editable-text" data-text-id="chipTrim">自动裁切</span>
+                <span class="chip editable-text" data-text-id="chipMirror">镜像翻转</span>
+              </div>
+              <div class="action-row">
+                <button class="primary editable-text" data-text-id="exportBuildButton">生成精灵图</button>
+                <button class="editable-text" data-text-id="exportDownloadButton">下载 PNG</button>
+              </div>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+
+          <article class="soft inset editable-card" data-block="exportCanvas" style="left:37%; top:0px; width:63%; height:228px;">
+            <div class="card-body export-canvas">
+              <h3 class="editable-text" data-text-id="exportCanvasTitle">最终精灵图</h3>
+              <div class="canvas wide"></div>
+            </div>
+            <span class="resize-handle" aria-hidden="true"></span>
+          </article>
+        </div>
+        <span class="section-resize-handle" aria-hidden="true"></span>
+      </section>
+
+      <section class="panel soft full export-panel-raw">
+        <div class="header-row">
+          <div>
+            <p class="kicker editable-text" data-text-id="dataKicker">Layout Data</p>
+            <h2 class="editable-text" data-text-id="dataTitle">当前布局参数</h2>
+          </div>
+          <button id="copyLayoutBtn" type="button">复制 JSON</button>
+        </div>
+        <textarea id="layoutOutput" class="layout-output" spellcheck="false" readonly></textarea>
+      </section>
+    </section>
+  </main>
+
+  <script src="./mock-ux-editor.js"></script>
+</body>
+</html>

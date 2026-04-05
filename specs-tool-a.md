@@ -49,16 +49,20 @@ Display uploaded media info near the top:
 
 User may provide:
 
-- target frame width, or
-- target frame height
+- target long-edge size
 
 Rules:
 
-- If only width is given, scale each frame proportionally to that width.
-- If only height is given, scale each frame proportionally to that height.
-- If neither is given, fall back to the default cell size.
+- Scale each frame proportionally based on its longer side.
+- If no long-edge size is given, use source dimensions.
 - Cell size should be large enough to contain all scaled frames in the export set.
 - Alignment occurs inside each cell after scaling.
+
+## Real Integration Note
+
+- Replace the current width/height pair with a single long-edge input during real-page integration.
+- Keep layout generation automatic by default, with optional manual column override if needed later.
+- This long-edge change is intentionally deferred until real-page integration and should not change the current static mock editor first.
 
 ## UI Density
 
@@ -81,4 +85,3 @@ Implementation direction:
 - wait for either `requestVideoFrameCallback`, `seeked`, or a small fallback delay
 - retry a failed capture once or twice before aborting
 - surface a more specific failure message
-

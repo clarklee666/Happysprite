@@ -3,198 +3,268 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>视频转精灵图工具</title>
+  <title>Happysprite</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="app">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Sprite Sheet Builder</p>
-        <h1>视频转精灵图工具</h1>
-        <p class="lead">支持视频和 GIF 抽帧、抠图、镜像与自动换行拼接。</p>
-      </div>
-      <div class="hero-card">
-        <div class="stat">
-          <span class="stat-label">推荐帧数</span>
-          <strong>16 帧以内</strong>
-        </div>
-        <div class="stat">
-          <span class="stat-label">输出格式</span>
-          <strong>PNG</strong>
-        </div>
-        <div class="stat">
-          <span class="stat-label">处理方式</span>
-          <strong>浏览器本地处理</strong>
-        </div>
-        <div class="media-meta">
-          <div class="media-meta-row">
-            <span>文件</span>
-            <strong id="mediaName">未上传</strong>
+  <main class="app-shell">
+    <section class="app-board">
+      <header class="panel soft-panel hero-panel">
+        <div class="header-row">
+          <div>
+            <p class="kicker">by lee/rona</p>
+            <h1>Happy Sprite</h1>
+            <p class="lead">Video/GIF to Spritesheet</p>
           </div>
-          <div class="media-meta-row">
-            <span>类型</span>
-            <strong id="mediaType">未识别</strong>
-          </div>
-          <div class="media-meta-row">
-            <span>尺寸</span>
-            <strong id="mediaSize">待读取</strong>
-          </div>
-          <div class="media-meta-row">
-            <span>时长</span>
-            <strong id="mediaDuration">无/待读取</strong>
-          </div>
-          <div class="media-meta-row">
-            <span>抽帧</span>
-            <strong id="mediaFrameInfo">待抽帧</strong>
+          <div class="hero-strip">
+            <article class="hero-card tint-mint">
+              <span>Frames</span>
+              <strong id="mediaFrameInfo">待抽帧</strong>
+            </article>
+            <article class="hero-card tint-fog">
+              <span>Source</span>
+              <strong id="mediaType">未识别</strong>
+            </article>
+            <article class="hero-card tint-blue">
+              <span>Export</span>
+              <strong id="mediaSize">待读取</strong>
+            </article>
           </div>
         </div>
-      </div>
-    </section>
+      </header>
 
-    <section class="panel controls">
-      <h2>1. 上传与设置</h2>
-      <div class="grid">
-        <label class="field upload-field">
-          <span>上传视频或 GIF</span>
-          <input id="videoInput" type="file" accept="video/*,image/gif">
-        </label>
-
-        <label class="field">
-          <span>抽帧数量</span>
-          <input id="frameCount" type="number" min="2" max="16" value="6">
-          <small>可抽取更多帧，最终输出尺寸为（帧数 x 512）x 512。</small>
-        </label>
-
-        <label class="field">
-          <span>背景容差</span>
-          <input id="tolerance" type="range" min="0" max="120" value="18">
-          <small><span id="toleranceValue">18</span>，越大抠除范围越宽。</small>
-        </label>
-
-        <label class="field">
-          <span>边缘收缩</span>
-          <input id="shrink" type="range" min="0" max="3" value="1">
-          <small><span id="shrinkValue">1</span> px，用于减少边缘残色。</small>
-        </label>
-
-        <label class="field">
-          <span>单帧目标宽</span>
-          <input id="outputFrameWidth" type="number" min="1" placeholder="填一个即可">
-          <small>按输入边的等比缩放每一帧，不填即为默认源格式尺寸。</small>
-        </label>
-
-        <label class="field">
-          <span>单帧目标高</span>
-          <input id="outputFrameHeight" type="number" min="1" placeholder="填一个即可">
-          <small>按输入边的等比缩放每一帧，不填即为默认源格式尺寸。</small>
-        </label>
-
-        <label class="field">
-          <span>FPS 预览速度</span>
-          <input id="previewFps" type="range" min="1" max="24" value="8">
-          <small><span id="previewFpsValue">8</span> 帧，用于动图预览播放速度。</small>
-        </label>
-      </div>
-
-      <div class="toggles">
-        <label><input id="trimFrames" type="checkbox"> 自动裁切角色范围（不建议，可能导致帧坐标变化）</label>
-        <label><input id="alignBottom" type="checkbox" checked> 拼接时底部对齐</label>
-        <label><input id="mirrorFrames" type="checkbox"> 生成前镜像翻转</label>
-      </div>
-
-      <div class="actions">
-        <button id="extractBtn" disabled>2. 自动抽帧</button>
-        <button id="buildBtn" disabled>4. 生成精灵图</button>
-        <button id="downloadBtn" disabled>5. 下载精灵图 PNG</button>
-      </div>
-
-      <p id="status" class="status">等待上传视频。</p>
-    </section>
-
-    <section class="panel preview-panel">
-      <div class="preview-header">
-        <div>
-          <h2>2. 取背景色</h2>
-          <p>先点击下方原始帧中的背景区域取色，系统会据此把背景抠除成透明。</p>
-        </div>
-        <div class="color-readout">
-          <span>当前背景色</span>
-          <div id="pickedColor" class="picked-color"></div>
-          <code id="pickedColorText">未选择</code>
-        </div>
-      </div>
-
-      <div class="stage">
-        <div class="video-box">
-          <video id="sourceVideo" controls playsinline></video>
-          <img id="sourceImage" alt="上传的 GIF 预览" hidden>
-        </div>
-        <div class="canvas-box">
-          <canvas id="samplingCanvas" width="320" height="180"></canvas>
-          <p class="hint">可点击此预览取色，也可点击原始帧取色。</p>
-        </div>
-      </div>
-
-      <div class="processed-header">
-        <div>
-          <h2>3. 抠除后动图预览</h2>
-          <p>这里直接预览最终输出前的动图效果，不再展示逐帧缩略图。</p>
-        </div>
-      </div>
-
-      <div class="animation-preview-card">
-        <canvas id="processedPreviewCanvas" width="320" height="320"></canvas>
-        <p class="hint">选择背景色后，这里会按当前 FPS 播放处理后的动图预览。</p>
-      </div>
-
-      <div class="detail-panel">
-        <div class="detail-copy">
-          <h3>细节检查</h3>
-          <p>从色板中切换底色，检查动图边缘是否有杂点、残边或透明问题。</p>
-        </div>
-        <div class="inspect-panel">
-          <div class="palette-group">
-            <button class="palette-swatch is-active" type="button" data-bg="#ffffff" aria-label="白色底"></button>
-            <button class="palette-swatch" type="button" data-bg="#111111" aria-label="黑色底"></button>
-            <button class="palette-swatch" type="button" data-bg="#ff4d4f" aria-label="红色底"></button>
-            <button class="palette-swatch" type="button" data-bg="#52c41a" aria-label="绿色底"></button>
-            <button class="palette-swatch" type="button" data-bg="#1677ff" aria-label="蓝色底"></button>
-            <button class="palette-swatch" type="button" data-bg="#f5deb3" aria-label="米色底"></button>
+      <section class="panel soft-panel step-panel" style="min-height: 373px;">
+        <div class="step-head">
+          <div>
+            <p class="kicker">Step 01</p>
+            <h2>上传与媒体信息</h2>
           </div>
-          <div class="output-card inspect-card">
-            <canvas id="inspectionCanvas" width="320" height="320"></canvas>
+          <div class="step-badge">Upload &amp; Setup</div>
+        </div>
+
+        <div class="step-canvas step-canvas-top">
+          <article class="soft-inset upload-card" style="min-height: 203px;">
+            <div class="card-body">
+              <h3>上传媒体</h3>
+              <label class="button-like primary-button upload-button" for="videoInput">上传视频或 GIF</label>
+              <input id="videoInput" type="file" accept="video/*,image/gif" hidden>
+              <p class="card-copy">拖拽文件到这里，或点击选择</p>
+              <p class="card-copy subdued filename-line"><span>文件名：</span><strong id="mediaName">未上传</strong></p>
+            </div>
+          </article>
+
+          <article class="soft-inset stat-card file-card" style="min-height: 154px;">
+            <div class="card-body">
+              <span>文件</span>
+              <strong id="mediaNameMirror">未上传</strong>
+            </div>
+          </article>
+
+          <article class="soft-inset stat-card" style="min-height: 154px;">
+            <div class="card-body">
+              <span>类型</span>
+              <strong id="mediaTypeMirror">未识别</strong>
+            </div>
+          </article>
+
+          <article class="soft-inset stat-card" style="min-height: 154px;">
+            <div class="card-body">
+              <span>尺寸</span>
+              <strong id="mediaSizeMirror">待读取</strong>
+            </div>
+          </article>
+
+          <article class="soft-inset stat-card compact-stat" style="min-height: 154px;">
+            <div class="card-body">
+              <span>时长</span>
+              <strong id="mediaDuration">无/待读取</strong>
+            </div>
+          </article>
+
+          <article class="soft-inset stat-card compact-stat" style="min-height: 154px;">
+            <div class="card-body">
+              <span>抽帧</span>
+              <strong id="mediaFrameInfoMirror">待抽帧</strong>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel soft-panel step-panel" style="min-height: 883px;">
+        <div class="step-head">
+          <div>
+            <p class="kicker">Step 02</p>
+            <h2>取色与动图检查</h2>
           </div>
+          <div class="step-badge">Sampling &amp; Preview</div>
         </div>
-      </div>
 
-      <div class="folder-tip">
-        <h3>输出提示</h3>
-        <p id="folderTipText">检查抠图效果后可直接生成精灵图，无需先保存逐帧 PNG。</p>
-      </div>
-    </section>
+        <div class="step-canvas step-canvas-mid">
+          <article class="soft-inset source-card" style="min-height: 699px;">
+            <div class="card-body">
+              <div class="card-topline">
+                <h3>源媒体与取色</h3>
+                <div class="color-readout">
+                  <span>当前底色</span>
+                  <div id="pickedColor" class="picked-color"></div>
+                  <code id="pickedColorText">未选择</code>
+                </div>
+              </div>
+              <div class="source-grid">
+                <div class="canvas-shell">
+                  <div class="media-title">源媒体</div>
+                  <video id="sourceVideo" controls playsinline></video>
+                  <img id="sourceImage" alt="上传的 GIF 预览" hidden>
+                </div>
+                <div class="canvas-shell">
+                  <div class="media-title">取色画布</div>
+                  <canvas id="samplingCanvas" width="320" height="180"></canvas>
+                </div>
+              </div>
+              <p class="card-copy">上下排列：上方源媒体，下方取色画布。这样预览区不会过窄，下方也不再浪费空间。</p>
+            </div>
+          </article>
 
-    <section class="panel output-panel">
-      <h2>4. 输出结果</h2>
-      <div class="output-grid">
-        <div class="output-card">
-          <h3>精灵图预览</h3>
-          <canvas id="spriteCanvas" width="512" height="512"></canvas>
-          <p id="sheetInfo" class="hint">生成后会显示尺寸信息。</p>
+          <article class="soft-inset preview-card" style="min-height: 704px;">
+            <div class="card-body">
+              <div class="card-topline">
+                <h3>处理后动图</h3>
+                <span class="pill subtle">GIF 预览</span>
+              </div>
+              <canvas id="processedPreviewCanvas" width="320" height="320"></canvas>
+              <div class="inspection-head">
+                <div>
+                  <h3>细节检查</h3>
+                  <p class="card-copy">这里显示处理后动图和底色检查，不再回到旧版左右分栏草稿。</p>
+                </div>
+                <div class="palette-group">
+                  <button class="palette-swatch is-active" type="button" data-bg="#ffffff" aria-label="白色底"></button>
+                  <button class="palette-swatch" type="button" data-bg="#111111" aria-label="黑色底"></button>
+                  <button class="palette-swatch" type="button" data-bg="#ff4d4f" aria-label="红色底"></button>
+                  <button class="palette-swatch" type="button" data-bg="#52c41a" aria-label="绿色底"></button>
+                  <button class="palette-swatch" type="button" data-bg="#1677ff" aria-label="蓝色底"></button>
+                  <button class="palette-swatch" type="button" data-bg="#f5deb3" aria-label="米色底"></button>
+                </div>
+              </div>
+              <canvas id="inspectionCanvas" width="320" height="320"></canvas>
+            </div>
+          </article>
+
+          <article class="soft-inset param-card" style="min-height: 700px;">
+            <div class="card-body">
+              <h3>参数</h3>
+
+              <label class="slider-field">
+                <div class="slider-head">
+                  <span>抽帧数量</span>
+                  <b id="frameCountValue">6</b>
+                </div>
+                <input id="frameCount" type="range" min="2" max="16" value="6">
+              </label>
+
+              <label class="slider-field">
+                <div class="slider-head">
+                  <span>容差</span>
+                  <b id="toleranceValue">18</b>
+                </div>
+                <input id="tolerance" type="range" min="0" max="120" value="18">
+              </label>
+
+              <label class="slider-field">
+                <div class="slider-head">
+                  <span>边缘收缩</span>
+                  <b id="shrinkValue">1</b>
+                </div>
+                <input id="shrink" type="range" min="0" max="10" value="1">
+              </label>
+
+              <label class="slider-field">
+                <div class="slider-head">
+                  <span>FPS 预览速度</span>
+                  <b><span id="previewFpsValue">8</span> fps</b>
+                </div>
+                <input id="previewFps" type="range" min="1" max="24" value="8">
+              </label>
+
+              <div class="chip-grid">
+                <label class="chip-toggle">
+                  <input id="alignBottom" type="checkbox" checked>
+                  <span>底部对齐</span>
+                </label>
+                <label class="chip-toggle">
+                  <input id="trimFrames" type="checkbox">
+                  <span>自动裁切</span>
+                </label>
+                <label class="chip-toggle">
+                  <input id="mirrorFrames" type="checkbox">
+                  <span>镜像翻转</span>
+                </label>
+              </div>
+
+              <div class="button-stack">
+                <button id="extractBtn" class="button-like primary-button" disabled>自动抽帧</button>
+              </div>
+              <p id="status" class="status-card">等待上传视频或 GIF。</p>
+            </div>
+          </article>
         </div>
-        <div class="output-card">
-          <h3>操作提示</h3>
-          <ol class="steps">
-            <li>上传视频或 GIF 并抽帧。</li>
-            <li>点击原始帧背景取色。</li>
-            <li>检查抠除后预览和细节图。</li>
-            <li>按需设置单帧目标宽或高，再勾选底部对齐、自动裁切或镜像翻转。</li>
-            <li>生成并下载精灵图 PNG。</li>
-          </ol>
+      </section>
+
+      <section class="panel soft-panel step-panel" style="min-height: 595px;">
+        <div class="step-head">
+          <div>
+            <p class="kicker">Step 03</p>
+            <h2>输出设置与结果</h2>
+          </div>
+          <div class="step-badge">Export</div>
         </div>
-      </div>
+
+        <div class="step-canvas step-canvas-bottom">
+          <article class="soft-inset export-settings-card" style="min-height: 415px;">
+            <div class="card-body">
+              <h3>输出设置</h3>
+
+              <label class="row-field">
+                <span>单帧长边</span>
+                <input id="outputLongEdge" type="number" min="1" placeholder="留空则按源尺寸">
+              </label>
+
+              <p class="card-copy">按输入边的等比缩放每一帧，不填即为默认源格式尺寸。</p>
+              <p id="folderTipText" class="card-copy subdued">检查抠图效果后可直接生成精灵图，无需先保存逐帧 PNG。</p>
+
+              <div class="button-group">
+                <button id="buildBtn" class="button-like glow-button" disabled>生成精灵图</button>
+                <button id="downloadBtn" class="button-like" disabled>下载 PNG</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="soft-inset export-preview-card" style="min-height: 419px;">
+            <div class="card-body">
+              <div class="card-topline">
+                <h3>最终精灵图</h3>
+                <span class="pill">自动排布</span>
+              </div>
+              <canvas id="spriteCanvas" width="512" height="512"></canvas>
+              <p id="sheetInfo" class="card-copy">生成后会显示尺寸、列数和行数信息。</p>
+            </div>
+          </article>
+        </div>
+      </section>
     </section>
   </main>
+
+  <div id="inspectionModal" class="lightbox" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox="true"></div>
+    <div class="lightbox-panel">
+      <button id="closeInspectionModal" class="lightbox-close" type="button" aria-label="关闭放大预览">×</button>
+      <div class="lightbox-head">
+        <h3>细节检查放大预览</h3>
+        <p>点击遮罩或右上角关闭。</p>
+      </div>
+      <canvas id="inspectionModalCanvas" width="720" height="720"></canvas>
+    </div>
+  </div>
 
   <script src="./app.js"></script>
 </body>

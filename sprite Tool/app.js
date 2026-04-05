@@ -26,6 +26,7 @@ const state = {
 const elements = {
   mediaInput: document.getElementById("videoInput"),
   frameCount: document.getElementById("frameCount"),
+  frameCountValue: document.getElementById("frameCountValue"),
   previewFps: document.getElementById("previewFps"),
   previewFpsValue: document.getElementById("previewFpsValue"),
   tolerance: document.getElementById("tolerance"),
@@ -35,8 +36,7 @@ const elements = {
   trimFrames: document.getElementById("trimFrames"),
   alignBottom: document.getElementById("alignBottom"),
   mirrorFrames: document.getElementById("mirrorFrames"),
-  outputFrameWidth: document.getElementById("outputFrameWidth"),
-  outputFrameHeight: document.getElementById("outputFrameHeight"),
+  outputLongEdge: document.getElementById("outputLongEdge"),
   extractBtn: document.getElementById("extractBtn"),
   buildBtn: document.getElementById("buildBtn"),
   downloadBtn: document.getElementById("downloadBtn"),
@@ -51,11 +51,18 @@ const elements = {
   folderTipText: document.getElementById("folderTipText"),
   spriteCanvas: document.getElementById("spriteCanvas"),
   sheetInfo: document.getElementById("sheetInfo"),
+  inspectionModal: document.getElementById("inspectionModal"),
+  inspectionModalCanvas: document.getElementById("inspectionModalCanvas"),
+  closeInspectionModal: document.getElementById("closeInspectionModal"),
   mediaName: document.getElementById("mediaName"),
+  mediaNameMirror: document.getElementById("mediaNameMirror"),
   mediaType: document.getElementById("mediaType"),
+  mediaTypeMirror: document.getElementById("mediaTypeMirror"),
   mediaSize: document.getElementById("mediaSize"),
+  mediaSizeMirror: document.getElementById("mediaSizeMirror"),
   mediaDuration: document.getElementById("mediaDuration"),
   mediaFrameInfo: document.getElementById("mediaFrameInfo"),
+  mediaFrameInfoMirror: document.getElementById("mediaFrameInfoMirror"),
   paletteSwatches: Array.from(document.querySelectorAll(".palette-swatch")),
 };
 
@@ -63,22 +70,36 @@ const samplingCtx = elements.samplingCanvas.getContext("2d", { willReadFrequentl
 const spriteCtx = elements.spriteCanvas.getContext("2d");
 const processedPreviewCtx = elements.processedPreviewCanvas.getContext("2d");
 const inspectionCtx = elements.inspectionCanvas.getContext("2d");
+const inspectionModalCtx = elements.inspectionModalCanvas?.getContext("2d");
 let previewIntervalId = null;
 
 elements.mediaInput.addEventListener("change", handleMediaUpload);
 elements.extractBtn.addEventListener("click", extractFrames);
 elements.buildBtn.addEventListener("click", () => buildSpriteSheet(false));
 elements.downloadBtn.addEventListener("click", downloadSpriteSheet);
+elements.frameCount.addEventListener("input", handleFrameCountInput);
 elements.previewFps.addEventListener("input", handlePreviewFpsInput);
 elements.tolerance.addEventListener("input", handleOptionInput);
 elements.shrink.addEventListener("input", handleOptionInput);
 elements.trimFrames.addEventListener("change", rerenderProcessedViews);
 elements.alignBottom.addEventListener("change", refreshSpriteSheetIfReady);
 elements.mirrorFrames.addEventListener("change", refreshSpriteSheetIfReady);
-elements.outputFrameWidth.addEventListener("input", refreshSpriteSheetIfReady);
-elements.outputFrameHeight.addEventListener("input", refreshSpriteSheetIfReady);
+elements.outputLongEdge.addEventListener("input", refreshSpriteSheetIfReady);
 elements.samplingCanvas.addEventListener("click", (event) => {
   pickColorFromCanvas(event, elements.samplingCanvas, samplingCtx);
+});
+elements.inspectionCanvas.addEventListener("click", openInspectionLightbox);
+elements.closeInspectionModal?.addEventListener("click", closeInspectionLightbox);
+elements.inspectionModal?.addEventListener("click", (event) => {
+  const target = event.target;
+  if (target instanceof HTMLElement && target.dataset.closeLightbox === "true") {
+    closeInspectionLightbox();
+  }
+});
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeInspectionLightbox();
+  }
 });
 elements.sourceVideo.addEventListener("seeked", drawCurrentSourceToSamplingCanvas);
 elements.sourceVideo.addEventListener("loadeddata", drawCurrentSourceToSamplingCanvas);
@@ -90,6 +111,7 @@ elements.paletteSwatches.forEach((button) => {
 initializeView();
 
 function initializeView() {
+  syncFrameCountValue();
   elements.previewFpsValue.textContent = elements.previewFps.value;
   elements.toleranceValue.textContent = elements.tolerance.value;
   elements.shrinkValue.textContent = elements.shrink.value;
@@ -101,6 +123,10 @@ function initializeView() {
   updateOutputTip();
   showSource("none");
   setStatus("等待上传视频或 GIF。");
+}
+
+function handleFrameCountInput() {
+  syncFrameCountValue();
 }
 
 function handlePreviewFpsInput() {
@@ -209,18 +235,45 @@ function showSource(kind) {
 }
 
 function renderMediaInfo() {
-  elements.mediaName.textContent = state.mediaName || "未上传";
-  elements.mediaType.textContent = state.mediaKind
+  const mediaName = state.mediaName || "未上传";
+  const mediaType = state.mediaKind
     ? `${state.mediaKind.toUpperCase()}${state.mediaMime ? ` · ${state.mediaMime}` : ""}`
     : "未识别";
-  elements.mediaSize.textContent =
+  const mediaSize =
     state.sourceWidth && state.sourceHeight
       ? `${state.sourceWidth} x ${state.sourceHeight}`
       : "待读取";
-  elements.mediaDuration.textContent =
+  const mediaDuration =
     state.sourceDuration > 0 ? `${state.sourceDuration.toFixed(2)}s` : "无/待读取";
-  elements.mediaFrameInfo.textContent =
+  const mediaFrameInfo =
     state.extractedFrameCount > 0 ? `${state.extractedFrameCount} 帧` : "待抽帧";
+
+  elements.mediaName.textContent = mediaName;
+  if (elements.mediaNameMirror) {
+    elements.mediaNameMirror.textContent = mediaName;
+  }
+
+  elements.mediaType.textContent = mediaType;
+  if (elements.mediaTypeMirror) {
+    elements.mediaTypeMirror.textContent = mediaType;
+  }
+
+  elements.mediaSize.textContent = mediaSize;
+  if (elements.mediaSizeMirror) {
+    elements.mediaSizeMirror.textContent = mediaSize;
+  }
+
+  elements.mediaDuration.textContent = mediaDuration;
+  elements.mediaFrameInfo.textContent = mediaFrameInfo;
+  if (elements.mediaFrameInfoMirror) {
+    elements.mediaFrameInfoMirror.textContent = mediaFrameInfo;
+  }
+}
+
+function syncFrameCountValue() {
+  if (elements.frameCountValue) {
+    elements.frameCountValue.textContent = elements.frameCount.value;
+  }
 }
 
 function resetMediaInfo() {
@@ -296,6 +349,7 @@ function drawImageToSamplingCanvas() {
 async function extractFrames() {
   const frameCount = clampNumber(parseInt(elements.frameCount.value, 10), 2, 16);
   elements.frameCount.value = String(frameCount);
+  syncFrameCountValue();
 
   if (!state.mediaFile || !state.mediaKind) {
     setStatus("请先上传视频或 GIF。");
@@ -641,6 +695,9 @@ function drawAnimatedPreviews() {
 
   drawPreviewCanvas(processedPreviewCtx, elements.processedPreviewCanvas, frame);
   drawPreviewCanvas(inspectionCtx, elements.inspectionCanvas, frame, state.inspectionBgColor);
+  if (!elements.inspectionModal?.hidden && inspectionModalCtx) {
+    drawPreviewCanvas(inspectionModalCtx, elements.inspectionModalCanvas, frame, state.inspectionBgColor);
+  }
 }
 
 function restartPreviewPlayback() {
@@ -671,6 +728,20 @@ function selectInspectionBg(color) {
     button.classList.toggle("is-active", button.dataset.bg === color);
   });
   drawAnimatedPreviews();
+}
+
+function openInspectionLightbox() {
+  if (!state.processedFrames.length || !elements.inspectionModal) {
+    return;
+  }
+  elements.inspectionModal.hidden = false;
+  drawAnimatedPreviews();
+}
+
+function closeInspectionLightbox() {
+  if (elements.inspectionModal) {
+    elements.inspectionModal.hidden = true;
+  }
 }
 
 function buildSpriteSheet(silent) {
@@ -730,27 +801,17 @@ function buildSpriteSheet(silent) {
 }
 
 function createExportPlan(processedFrames) {
-  const targetWidth = parsePositiveInteger(elements.outputFrameWidth.value);
-  const targetHeight = parsePositiveInteger(elements.outputFrameHeight.value);
-  const useWidth = targetWidth > 0;
-  const useHeight = !useWidth && targetHeight > 0;
+  const targetLongEdge = parsePositiveInteger(elements.outputLongEdge.value);
+  const useLongEdge = targetLongEdge > 0;
 
   const frames = processedFrames.map((canvas) => {
-    if (useWidth) {
-      const scale = targetWidth / canvas.width;
-      return {
-        canvas,
-        drawWidth: targetWidth,
-        drawHeight: Math.max(1, Math.round(canvas.height * scale)),
-      };
-    }
-
-    if (useHeight) {
-      const scale = targetHeight / canvas.height;
+    if (useLongEdge) {
+      const longerSide = Math.max(canvas.width, canvas.height);
+      const scale = targetLongEdge / longerSide;
       return {
         canvas,
         drawWidth: Math.max(1, Math.round(canvas.width * scale)),
-        drawHeight: targetHeight,
+        drawHeight: Math.max(1, Math.round(canvas.height * scale)),
       };
     }
 
@@ -761,16 +822,8 @@ function createExportPlan(processedFrames) {
     };
   });
 
-  const cellWidth = useWidth
-    ? targetWidth
-    : useHeight
-      ? Math.max(...frames.map((frame) => frame.drawWidth))
-      : Math.max(...frames.map((frame) => frame.drawWidth));
-  const cellHeight = useHeight
-    ? targetHeight
-    : useWidth
-      ? Math.max(...frames.map((frame) => frame.drawHeight))
-      : Math.max(...frames.map((frame) => frame.drawHeight));
+  const cellWidth = Math.max(...frames.map((frame) => frame.drawWidth));
+  const cellHeight = Math.max(...frames.map((frame) => frame.drawHeight));
   const columns = resolveAutoColumns(frames.length);
   const rows = Math.max(1, Math.ceil(frames.length / columns));
 
@@ -782,17 +835,15 @@ function createExportPlan(processedFrames) {
     cellHeight,
     sheetWidth: columns * cellWidth,
     sheetHeight: rows * cellHeight,
-    targetMode: useWidth ? "width" : useHeight ? "height" : "default",
+    targetMode: useLongEdge ? "long-edge" : "default",
   };
 }
 
 function buildSheetInfoText(exportPlan) {
   const mirrorText = elements.mirrorFrames.checked ? "，已镜像翻转" : "";
-  const targetText = exportPlan.targetMode === "width"
-    ? `，单帧目标宽 ${exportPlan.cellWidth}`
-    : exportPlan.targetMode === "height"
-      ? `，单帧目标高 ${exportPlan.cellHeight}`
-      : `，按源格式尺寸输出，单帧槽位 ${exportPlan.cellWidth} x ${exportPlan.cellHeight}`;
+  const targetText = exportPlan.targetMode === "long-edge"
+    ? `，单帧长边 ${parsePositiveInteger(elements.outputLongEdge.value)}，单帧槽位 ${exportPlan.cellWidth} x ${exportPlan.cellHeight}`
+    : `，按源格式尺寸输出，单帧槽位 ${exportPlan.cellWidth} x ${exportPlan.cellHeight}`;
 
   return `输出尺寸：${exportPlan.sheetWidth} x ${exportPlan.sheetHeight}，${exportPlan.columns} 列 ${exportPlan.rows} 行，共 ${exportPlan.frames.length} 帧${targetText}${mirrorText}。`;
 }

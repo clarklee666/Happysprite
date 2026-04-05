@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happysprite Mock A</title>
+  <link rel="stylesheet" href="./mock-ux.css">
+</head>
+<body>
+  <main class="mock-page">
+    <section class="mock-board layout-a">
+      <aside class="panel soft large-side">
+        <p class="kicker">Mock A</p>
+        <h1>左控右预览</h1>
+        <p class="lead">更偏真实工具。左边固定操作，右边固定预览和输出，路径最清晰。</p>
+
+        <div class="stack">
+          <article class="soft inset upload-box">
+            <h3>上传媒体</h3>
+            <p>视频 / GIF</p>
+            <button>选择文件</button>
+          </article>
+
+          <article class="soft inset stat-grid">
+            <div><span>文件</span><strong>jimgeng-2026-04-04....mp4</strong></div>
+            <div><span>类型</span><strong>VIDEO</strong></div>
+            <div><span>尺寸</span><strong>1280 × 720</strong></div>
+            <div><span>时长</span><strong>8.06s</strong></div>
+          </article>
+
+          <article class="soft inset control-list">
+            <div class="row"><span>抽帧数量</span><b>12</b></div>
+            <div class="row"><span>容差</span><b>18</b></div>
+            <div class="row"><span>边缘收缩</span><b>1px</b></div>
+            <div class="row"><span>预览 FPS</span><b>8</b></div>
+            <div class="row"><span>目标宽</span><b>512</b></div>
+          </article>
+
+          <article class="chip-row">
+            <span class="chip active">底部对齐</span>
+            <span class="chip">自动裁切</span>
+            <span class="chip">镜像翻转</span>
+          </article>
+
+          <article class="action-col">
+            <button class="primary">自动抽帧</button>
+            <button class="glow">生成精灵图</button>
+            <button>下载 PNG</button>
+          </article>
+        </div>
+      </aside>
+
+      <section class="preview-column">
+        <article class="panel soft hero-strip">
+          <div class="hero-card mint"><span>Source</span><strong>原媒体</strong></div>
+          <div class="hero-card fog"><span>Preview</span><strong>动图检查</strong></div>
+          <div class="hero-card blue"><span>Export</span><strong>精灵图</strong></div>
+        </article>
+
+        <div class="preview-grid two-up">
+          <article class="panel soft">
+            <p class="kicker">Sampling</p>
+            <h2>取色与源媒体</h2>
+            <div class="canvas tall"></div>
+          </article>
+
+          <article class="panel soft">
+            <p class="kicker">Motion</p>
+            <h2>处理后动图</h2>
+            <div class="canvas square glow-frame"></div>
+            <div class="palette">
+              <span class="dot white active"></span>
+              <span class="dot black"></span>
+              <span class="dot red"></span>
+              <span class="dot green"></span>
+              <span class="dot blue"></span>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel soft">
+          <p class="kicker">Output</p>
+          <h2>最终精灵图</h2>
+          <div class="canvas wide"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
