@@ -114,7 +114,7 @@
                 <span class="dot blue"></span>
               </div>
               <div class="canvas medium"></div>
-              <p class="editable-text" data-text-id="previewHint">这里显示处理后动图和底色检查，不再回到旧版左右分栏草稿。</p>
+              <p class="editable-text" data-text-id="previewHint">这里显示处理后动图和底色检查，细节检查预览支持点击后放大观察。</p>
             </div>
             <span class="resize-handle" aria-hidden="true"></span>
           </article>
@@ -167,7 +167,7 @@
                 </div>
               </div>
 
-              <div class="chip-row">
+              <div class="chip-column">
                 <span class="chip active editable-text" data-text-id="chipAlign">底部对齐</span>
                 <span class="chip editable-text" data-text-id="chipTrim">自动裁切</span>
                 <span class="chip editable-text" data-text-id="chipMirror">镜像翻转</span>
@@ -189,8 +189,7 @@
           <article class="soft inset editable-card" data-block="exportSettings" style="left:0%; top:0px; width:32%; height:232px;">
             <div class="card-body export-settings">
               <h3 class="editable-text" data-text-id="exportSettingsTitle">输出设置</h3>
-              <div class="row"><span class="editable-text" data-text-id="exportWidthLabel">单帧目标宽</span><b class="editable-text" data-text-id="exportWidthValue">留空则按源尺寸</b></div>
-              <div class="row"><span class="editable-text" data-text-id="exportHeightLabel">单帧目标高</span><b class="editable-text" data-text-id="exportHeightValue">留空则按源尺寸</b></div>
+              <div class="row"><span class="editable-text" data-text-id="exportLongEdgeLabel">单帧长边</span><b class="editable-text" data-text-id="exportLongEdgeValue">留空则按源尺寸</b></div>
               <p class="editable-text" data-text-id="exportNote">按输入边的等比缩放每一帧，不填即为默认源格式尺寸。</p>
               <p class="editable-text" data-text-id="exportHint">检查抠图效果后可直接生成精灵图，无需先保存逐帧 PNG。</p>
               <div class="action-row">
@@ -228,6 +227,16 @@
       </section>
     </section>
   </main>
+
+  <div class="panel soft full" style="display:none">
+    <div class="header-row">
+      <div>
+        <p class="kicker editable-text" data-text-id="lightboxKicker">Lightbox</p>
+        <h2 class="editable-text" data-text-id="lightboxTitle">细节检查放大预览</h2>
+        <p class="lead editable-text" data-text-id="lightboxLead">点击遮罩或右上角关闭。</p>
+      </div>
+    </div>
+  </div>
 
   <script src="./mock-ux-editor.js"></script>
 </body>
